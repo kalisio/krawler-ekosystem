@@ -93,7 +93,7 @@ export default {
             '--data-mapping cells',
             "-c '{\"version\": 2}'",
             `--s3-storage-class ${s3StorageClass}`,
-            `-a chunk_size ${chunkSize}`,
+            `-a chunk_size=${chunkSize}`,
             '-o <%= targetFolder %>',
             '<%= id %>'
           ].join(' '),
