@@ -8,7 +8,7 @@
     },
     "concat_dim": "step",
     "float64_to_float32": true,
-    "chunk_size": "100MiB",
+    "chunk_size": "ARGS.chunk_size",
     "pipelines": {
       "preprocess": [
         { "type": "process", "name": "load_and_merge_from_grib", "params": {
@@ -48,7 +48,7 @@
     },
     "concat_dim": "step",
     "float64_to_float32": true,
-    "chunk_size": "100MiB",
+    "chunk_size": "ARGS.chunk_size",
     "pipelines": {
       "preprocess": [
         { "type": "process", "name": "load_and_merge_from_grib", "params": {
@@ -90,7 +90,7 @@
       "variable": "time"
     },
     "float64_to_float32": true,
-    "chunk_size": "100MiB",
+    "chunk_size": "ARGS.chunk_size",
     "pipelines": {
       "preprocess": [
         { "type": "process", "name": "load_and_merge_from_grib", "params": {

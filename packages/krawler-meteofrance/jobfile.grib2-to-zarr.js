@@ -15,6 +15,7 @@ function getEnvArray (key) {
 const outputDir = process.env.OUTPUT_DIR || './output'
 const workersLimit = process.env.WORKERS_LIMIT ? Number(process.env.WORKERS_LIMIT) : 1
 const template = process.env.TEMPLATE || 'arpege-isobaric'
+const chunkSize = process.env.CHUNK_SIZE || '100MiB'
 const s3DatasetsRoot = process.env.S3_DATASETS_ROOT || 'meteofrance/isobaric/'
 const s3StorageClass = process.env.S3_STORAGE_CLASS || 'STANDARD'
 const packages = getEnvArray('PACKAGES')
@@ -88,10 +89,11 @@ export default {
           command: [
             './kazarr',
             '--templates-path ./templates.json',
-                        `-t ${template}`,
-                        '--data-mapping cells',
-                        "-c '{\"version\": 2}'",
+            `-t ${template}`,
+            '--data-mapping cells',
+            "-c '{\"version\": 2}'",
             `--s3-storage-class ${s3StorageClass}`,
+            `-a chunk_size ${chunkSize}`,
             '-o <%= targetFolder %>',
             '<%= id %>'
           ].join(' '),
