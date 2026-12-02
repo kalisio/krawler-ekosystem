@@ -143,9 +143,10 @@ jobs:
     needs: build_krawler
     name: Build package
     if: ${{
-      github.event_name == 'workflow_dispatch' && inputs.build_package ||
-      github.event_name == 'push' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, 'skip jobs') ||
-      github.event_name == 'push' && github.ref_type == 'tag' && contains(github.ref_name, '/krawler-')
+      always() &&
+      (github.event_name == 'workflow_dispatch' && inputs.build_package) ||
+      (github.event_name == 'push' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, 'skip jobs')) ||
+      (github.event_name == 'push' && github.ref_type == 'tag' && contains(github.ref_name, '/krawler-'))
       }}
     runs-on: ubuntu-22.04
     steps:
