@@ -140,6 +140,7 @@ jobs:
         run: bash ./scripts/build_krawler.sh -n ${{ matrix.node }} -d ${{ matrix.debian }} -p -r ${{ github.job }}
 
   build_package:
+    needs: build_krawler
     name: Build package
     if: ${{
       github.event_name == 'workflow_dispatch' && inputs.build_package ||
