@@ -16,10 +16,24 @@ const outputDir = process.env.OUTPUT_DIR || './output'
 const workersLimit = process.env.WORKERS_LIMIT ? Number(process.env.WORKERS_LIMIT) : 1
 const template = process.env.TEMPLATE || 'arpege-isobaric'
 const chunkSize = process.env.CHUNK_SIZE || '100MiB'
+// Optional list of chunk sizes to rotate over successive runs (e.g. '8MiB,16MiB,32MiB,64MiB,100MiB')
+const chunkSizes = getEnvArray('CHUNK_SIZES')
 const s3DatasetsRoot = process.env.S3_DATASETS_ROOT || 'meteofrance/isobaric/'
 const s3StorageClass = process.env.S3_STORAGE_CLASS || 'STANDARD'
 const packages = getEnvArray('PACKAGES')
 const forecastTimes = getEnvArray('FORECAST_TIMES')
+
+const runIntervalMs = 6 * 60 * 60 * 1000 // 6h
+
+// Rotate over chunk sizes (CHUNK_SIZES) for each successive runs
+// It only depends on the folder name, so a run converted in several passes keeps the same chunk size.
+function getChunkSize (folderName) {
+  if (chunkSizes.length === 0) return chunkSize
+  const referenceTime = Date.parse(folderName.slice(folderName.lastIndexOf('_') + 1))
+  if (Number.isNaN(referenceTime)) return chunkSize
+  const runIndex = Math.floor(referenceTime / runIntervalMs)
+  return chunkSizes[runIndex % chunkSizes.length]
+}
 
 // Register generateTasks hook
 const generateTasks = () => {
@@ -51,7 +65,7 @@ const generateTasks = () => {
       const hasDoneFile = filesInFolder.includes('DONE.txt')
       if (!hasGrib2 || hasDoneFile) continue
       // If folder has GRIB2 files but no DONE.txt, create a task
-      const task = { id: folderFullPath, targetFolder, done: false }
+      const task = { id: folderFullPath, targetFolder, chunkSize: getChunkSize(folderName), done: false }
       // Check if folder contains all expected GRIB2 files and no extra files
       const hasAllExpected = expectedFiles.every(file => gribFiles.includes(file))
       const hasNoExtraFiles = gribFiles.every(file => expectedFiles.includes(file))
@@ -81,7 +95,7 @@ export default {
   hooks: {
     tasks: {
       before: {
-        log: (logger, item) => logger.verbose(`Creating task for ${item.id}`)
+        log: (logger, item) => logger.verbose(`Creating task for ${item.id} (chunk size ${item.chunkSize})`)
       },
       after: {
         grib2ToZarr: {
@@ -93,7 +107,7 @@ export default {
             '--data-mapping cells',
             "-c '{\"version\": 2}'",
             `--s3-storage-class ${s3StorageClass}`,
-            `-a chunk_size=${chunkSize}`,
+            '-a chunk_size=<%= chunkSize %>',
             '-o <%= targetFolder %>',
             '<%= id %>'
           ].join(' '),
