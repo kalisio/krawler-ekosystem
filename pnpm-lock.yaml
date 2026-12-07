@@ -532,6 +532,12 @@ importers:
       winston:
         specifier: 'catalog:'
         version: 3.19.0
+      winston-daily-rotate-file:
+        specifier: 'catalog:'
+        version: 4.7.1(winston@3.19.0)
+      winston-mongodb:
+        specifier: 'catalog:'
+        version: 7.0.1(socks@2.8.9)(winston@3.19.0)
       xml2js:
         specifier: 'catalog:'
         version: 0.6.2
@@ -551,12 +557,6 @@ importers:
       nock:
         specifier: 'catalog:'
         version: 14.0.13
-      winston-daily-rotate-file:
-        specifier: 'catalog:'
-        version: 4.7.1(winston@3.19.0)
-      winston-mongodb:
-        specifier: 'catalog:'
-        version: 7.0.1(socks@2.8.9)(winston@3.19.0)
 
   packages/krawler-atlas:
     dependencies:
