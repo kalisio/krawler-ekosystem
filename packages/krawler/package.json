@@ -1,7 +1,7 @@
 {
   "name": "@kalisio/krawler",
   "description": "A minimalist geospatial ETL",
-  "version": "2.10.0",
+  "version": "2.10.1",
   "type": "module",
   "bin": "./src/bin.js",
   "exports": {
@@ -113,6 +113,8 @@
     "tough-cookie": "catalog:",
     "unzipper": "catalog:",
     "winston": "catalog:",
+    "winston-daily-rotate-file": "catalog:",
+    "winston-mongodb": "catalog:",
     "xml2js": "catalog:"
   },
   "devDependencies": {
@@ -120,9 +122,7 @@
     "@feathersjs/memory": "catalog:",
     "@feathersjs/mongodb": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "nock": "catalog:",
-    "winston-daily-rotate-file": "catalog:",
-    "winston-mongodb": "catalog:"
+    "nock": "catalog:"
   },
   "engines": {
     "node": ">=24"
