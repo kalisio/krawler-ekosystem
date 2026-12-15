@@ -21,7 +21,7 @@ export default {
     id: 'teleray-task',
     type: 'http',
     options: {
-      url: 'https://api.teleray.staging.ul2i.fr/wfs/collections/measures/items',
+      url: 'https://api.teleray.asnr.fr/wfs/collections/measures/items',
       limit: 2000,
       sortby: '-time'
     }
