@@ -53,7 +53,7 @@ begin_group "Determining what to build ..."
 
 GIT_TAG=$(get_git_tag "$ROOT_DIR")
 FILTER_AND_TAG=$(resolve_build_filter_and_tag \
-    "$ROOT_DIR" "$PACKAGE_PREFIX" "latest" "${INPUT_PACKAGES:-}" \
+    "$ROOT_DIR" "$PACKAGE_PREFIX" "dev" "${INPUT_PACKAGES:-}" \
     "$GIT_TAG" "$(get_git_branch "$ROOT_DIR")" "$MAIN_BRANCH" \
     "${EXTRA_FULL_REBUILD_PATHS[@]}")
 FILTER=${FILTER_AND_TAG%%$'\n'*}
@@ -80,7 +80,7 @@ export IMAGE_TAG="$SHORT_TAG"
 # release tag KRAWLER_TAG is left unset so each job uses its own krawler.version.
 if [ -z "$GIT_TAG" ]; then
     export KRAWLER_TAG="dev"
-    export KAZARR_TAG="latest"
+    export KAZARR_TAG="dev"
 fi
 
 pnpm $FILTER --workspace-concurrency=1 run "/^build/"
