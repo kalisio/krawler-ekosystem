@@ -94,7 +94,14 @@ end_group "Building images ..."
 
 decrypt_stdout "$WORKSPACE_DIR/development/common/KALISIO_DOCKERHUB_PASSWORD.enc.value" | docker login --username "$KALISIO_DOCKERHUB_USERNAME" --password-stdin "$KALISIO_DOCKERHUB_URL"
 
+# On a release tag (@<scope>/<package>@<version>), the highest stable release of
+# the package is also published as 'latest' (or '<variant>-latest').
+LATEST=false
+if [ -n "$GIT_TAG" ] && is_latest_release "$ROOT_DIR" "${GIT_TAG##*@}" "${GIT_TAG%@*}@"; then
+    LATEST=true
+fi
+
 publish_job_images \
-    "$ROOT_DIR" "$PACKAGE_PREFIX" "$KALISIO_DOCKERHUB_URL" "$DOCKER_NAMESPACE" "$IMAGE_TAG" "$IMAGE_PREFIX"
+    "$ROOT_DIR" "$PACKAGE_PREFIX" "$KALISIO_DOCKERHUB_URL" "$DOCKER_NAMESPACE" "$IMAGE_TAG" "$IMAGE_PREFIX" "$LATEST"
 
 docker logout "$KALISIO_DOCKERHUB_URL"

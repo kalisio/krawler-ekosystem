@@ -110,6 +110,11 @@ if [ "$PUBLISH" = true ]; then
         # Create alias as well for default versions
         docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_NAME:$KRAWLER_TAG"
         docker push "$IMAGE_NAME:$KRAWLER_TAG"
+        # The highest stable release is also published as 'latest'
+        if [ -n "$GIT_TAG" ] && is_latest_release "$ROOT_DIR" "$VERSION" "$APP@"; then
+            docker tag "$IMAGE_NAME:$IMAGE_TAG" "$IMAGE_NAME:latest"
+            docker push "$IMAGE_NAME:latest"
+        fi
     fi
 fi
 
