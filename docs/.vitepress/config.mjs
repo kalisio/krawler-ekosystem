@@ -37,7 +37,7 @@ export default withMermaid(
         '/overview/': [
           { text: 'About', link: '/overview/about' },
           { text: 'Contributing', link: '/overview/contributing' },
-          { text: 'Building jobs', link: '/building-jobs' },
+          { text: 'CI', link: '/overview/ci' },
           { text: 'Roadmap', link: '/overview/roadmap' },
           { text: 'License', link: '/overview/license' },
           { text: 'Contact', link: '/overview/contact' }

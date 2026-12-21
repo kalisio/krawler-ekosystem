@@ -36,6 +36,22 @@ pnpm lint:<package>
 > **krawler-ekosystem** follows the [standardJS](https://standardjs.com/) style guide for linting and code consistency.
 > By default, **standard** is called with the `--fix` option to automatically fix style issues before committing.
 
+### Auditing
+
+Two tools are available for inspecting the codebase:
+
+```bash
+pnpm inspect
+```
+
+`inspect` detects unused files, exports, and dependencies via [knip](https://knip.dev)
+
+```bash
+pnpm audit
+```
+
+`audit` checks for known vulnerabilities in the dependency tree. See the [command reference](https://pnpm.io/cli/audit) for more details.
+
 ### Testing
 
 ```bash
@@ -90,106 +106,57 @@ Where `type` must be one of the following:
 
 ### Versioning
 
-krawler-ekosystem follows [Semantic Versioning](https://semver.org/) specification. Given a version number
+**krawler-ekosystem** follows the [Semantic Versioning](https://semver.org/) specification. Given a version number
 `MAJOR.MINOR.PATCH`, increment the:
 * `MAJOR` version when you make incompatible API changes
 * `MINOR` version when you add functionality in a backward compatible manner
 * `PATCH` version when you make backward compatible bug fixes
 
-To help enforce these rules consistently, we use [Changesets](https://github.com/changesets/changesets) to record
-changes during development and automatically determine the next package versions.
+Each package has its own version and is released on its own. Versions and changelogs are managed with
+[Changesets](https://github.com/changesets/changesets).
 
-The process is illustrated in the diagram below:
+### Releasing
 
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'lineColor': '#333333'}}}%%
-flowchart TD
-    subgraph Development phase
-        A[Code change]:::developer
-        B[pnpm changeset]:::developer
-        A --> B
+![Release flow](./assets/ci-release.png)
 
-        subgraph changesets-dev[changesets]
-            C[Create changeset file]
-        end
-
-        B --> C
-    end
-
-    subgraph Release phase
-        D[pnpm changeset:version]:::developer
-        D --> E
-
-        subgraph changesets-release[changesets]
-            E[Compute next version using Semantic Versioning]
-            F[Update package.json]
-            G[Update CHANGELOG.md]
-            E --> F --> G
-        end
-
-        H[Commit release]:::developer
-        G --> H
-    end
-
-    C --> D
-
-    %% Styling
-    classDef developer fill:#bbd5ee,stroke:#3399ff,stroke-width:1px,color:#003366;
-    style changesets-dev fill:#d1e8d2,stroke:#28a745,stroke-width:1px,color:#155724;
-    style changesets-release fill:#d1e8d2,stroke:#28a745,stroke-width:1px,color:#155724;
-```
-
-#### Development phase
-
-During development, any change that should appear in a release must be recorded by creating a **changeset**:
+**1. Bump the version**
 
 ```bash
-pnpm changeset
+pnpm bump
 ```
 
-This command will guide you through a short interactive process where you:
-- Select the package(s) affected by the change
-- Specify the type of version bump (major, minor, or patch) according to **Semantic Versioning**
-- Write a short description of the change
+`bump` chains two [Changesets](https://github.com/changesets/changesets) commands:
+- `changeset` (`prebump`): select the package(s) to release, the type of bump (`patch`, `minor` or `major`) and write the summary of the release
+- `changeset version` (`bump`): update the `version` of the `package.json` and the `CHANGELOG.md` of the package, then remove the processed changeset files
 
-A markdown file describing the change is then created in the `.changeset/` directory.
+> [!IMPORTANT]
+> By convention, the summary of the changeset is the **link to the GitHub milestone** of the release, eg.
+> `https://github.com/kalisio/krawler-ekosystem/milestone/<number>`. The milestone lists the issues and pull requests
+> it contains, so the `CHANGELOG.md` points to the full content of each release.
 
-Each **changeset** represents one contribution to the next release. Multiple changesets can accumulate during development.
-
-> [!NOTE]
-> It is recommended to create a **changeset** for each significant commit, e.g., a `fix` or `feat`.
-
-#### Release phase
-
-When preparing a release, run:
+**2. Commit the release**
 
 ```bash
-pnpm changeset:version
-```
-
-**Changesets** then automatically:
-- updates the `package.json` versions by collecting all pending changesets and applying **Semantic Versioning** rules
-- generates or updates the `CHANGELOG.md`
-- removes the processed changeset files
-
-Finally, commit the updated versions and changelogs:
-
-```bash
-git add . && git commit -m "chore: bump <new version>"
+git add . && git commit -m "chore: bump Hubeau job to v1.12.0"
 git push
 ```
 
-### Publishing
-
-To publish the packages to [NPM](https://www.npmjs.com/), use:
+**3. Tag the release**
 
 ```bash
-pnpm changeset:publish
-git push --follow-tags
+pnpm release:<package>
 ```
 
+`release:<package>` creates the git tag `@kalisio/<package>@<version>`, matching the `version` of its `package.json`, then pushes it.
+
+**4. Publication by the CI**
+
+The tag triggers the CI, which builds the images of the job, one per variant, and publishes them with the version as tag (eg. `kalisio/k-hubeau:hydro-observations-1.12.0`), and as `latest` (`<variant>-latest`) if it is the highest stable version of the job. See the [CI](./ci) page for more details.
+
 > [!NOTE]
-> When publishing a tag will be created corresponding to the **version** defined in the `package.json`
+> `@kalisio/krawler` is also published to [NPM](https://www.npmjs.com/). Its step 3 is `pnpm release`, which runs
+> `changeset publish` (publishes the package and creates the git tag `@kalisio/krawler@<version>`), then
+> `git push --follow-tags`. The tag triggers the CI, which publishes the `kalisio/krawler:<version>` image.
 
 ### Extending
 

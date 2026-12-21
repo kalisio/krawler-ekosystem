@@ -64,7 +64,7 @@ The documentation is organized in two parts:
   - [Hooks](./reference/hooks.md) — the built-in processing functions
   - [Known issues](./reference/known-issues.md) — common pitfalls and their workarounds
 
-If you intend to package a job image on top of Krawler, see also [Building Krawler jobs](../../building-jobs.md).
+If you intend to package a job image on top of Krawler, see also the [CI](../../overview/ci.md) page.
 
 ## What is inside?
 

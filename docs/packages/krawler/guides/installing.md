@@ -92,5 +92,5 @@ docker run --name krawler --rm \
 ```
 
 ::: tip
-Job images are built **on top of** the published Krawler image. If you maintain a job in the monorepo, read [Building Krawler jobs](../../../building-jobs.md) to understand how the Krawler base version is pinned and how images are released.
+Job images are built **on top of** the published Krawler image. If you maintain a job in the monorepo, read the [CI](../../../overview/ci.md) page to understand how the Krawler base version is pinned and how images are built, and the [release process](../../../overview/contributing.md#releasing).
 :::
