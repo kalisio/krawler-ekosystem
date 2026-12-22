@@ -35,7 +35,7 @@ async function createJob (options, store, tasks, id, taskTemplate) {
         // On the last retry stop
         if (i === attempts) {
           if (faultTolerant) {
-            logger.error(error)
+            logger.error(error.stack || error.message || String(error))
             newTask.error = error
             // Return last attempt
             return newTask

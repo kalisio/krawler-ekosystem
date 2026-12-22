@@ -63,3 +63,6 @@ examples/output/
 
 # Vitepress cache
 docs/.vitepress/cache/
+
+# Jobs output
+output

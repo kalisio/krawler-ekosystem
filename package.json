@@ -107,5 +107,9 @@
     "standard": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@kalisio/common-core": "link:../common-ekosystem/packages/common-core",
+    "@kalisio/common-time": "link:../common-ekosystem/packages/common-time"
   }
 }

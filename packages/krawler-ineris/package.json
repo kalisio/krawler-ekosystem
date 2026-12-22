@@ -1,0 +1,47 @@
+{
+  "name": "krawler-ineris",
+  "description": "A Krawler jobs designed to scrape data from INERIS",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "prevair",
+    "geodair",
+    "ineris",
+    "krawler-ineris",
+    "krawler",
+    "kalisio"
+  ],
+  "author": {
+    "name": "KALISIO",
+    "email": "contact@kalisio.com",
+    "url": "https://github.com/kalisio"
+  },
+  "contributors": [],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+git://github.com/kalisio/krawler-ekosystem.git",
+    "directory": "packages/krawler-ineris"
+  },
+  "bugs": {
+    "url": "git://github.com/kalisio/krawler-ekosystem/issues"
+  },
+  "homepage": "git://github.com/kalisio/krawler-ekosystem/tree/main/packages/krawler-ineris",
+  "scripts": {
+    "lint": "standard --fix"
+  },
+  "dependencies": {
+    "@kalisio/common-core": "catalog:",
+    "@kalisio/common-time": "catalog:",
+    "lodash": "catalog:",
+    "moment": "catalog:",
+    "winston": "catalog:"
+  },
+  "peerDependencies": {
+    "@kalisio/krawler": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

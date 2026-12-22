@@ -132,7 +132,7 @@ export function printEnv (options) {
       borderColor: 'yellow',
       width: 80
     })
-    logger.info(boxen(env, boxenOptions))
+    logger.info('\n', boxen(env, boxenOptions))
     return hook
   }
 }

@@ -32,7 +32,7 @@ export async function runJob (job, options = {}) {
       // the operation finishes without error but the return object is the job itself
       if (tasks.error) throw tasks.error
       const duration = (performance.now() - startTime) / 1000
-      logger.info(boxen(`Job terminated: ${tasks.length} tasks ran in ${duration.toFixed(4)} seconds`, {
+      logger.info('\n' + boxen(`Job terminated: ${tasks.length} tasks ran in ${duration.toFixed(4)} seconds`, {
         title: _.toUpper(job.id),
         titleAlignment: 'center',
         borderColor: 'green',
@@ -55,7 +55,7 @@ export async function runJob (job, options = {}) {
       Healthcheck.successRate = (nbTotalTasks > 0 ? Healthcheck.nbSuccessfulTasks / nbTotalTasks : 1)
       return tasks
     } catch (error) {
-      logger.error(boxen(error.message, {
+      logger.error('\n' + boxen(error.message, {
         title: _.toUpper(job.id),
         titleAlignment: 'center',
         borderColor: 'red',
