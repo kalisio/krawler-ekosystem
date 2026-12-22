@@ -1,5 +1,11 @@
 # @kalisio/krawler-meteofrance
 
+## 1.2.4
+
+### Patch Changes
+
+- Allow the chunk size to be changed via a CHUNK_SIZE environment variable
+
 ## 1.2.3
 
 ### Patch Changes
