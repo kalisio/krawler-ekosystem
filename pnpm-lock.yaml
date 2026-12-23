@@ -663,12 +663,6 @@ importers:
       '@kalisio/krawler':
         specifier: workspace:*
         version: link:../krawler
-      lodash:
-        specifier: 'catalog:'
-        version: 4.18.1
-      moment:
-        specifier: 'catalog:'
-        version: 2.31.0
       winston:
         specifier: 'catalog:'
         version: 3.19.0

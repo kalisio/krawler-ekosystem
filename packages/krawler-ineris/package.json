@@ -29,13 +29,12 @@
   },
   "homepage": "git://github.com/kalisio/krawler-ekosystem/tree/main/packages/krawler-ineris",
   "scripts": {
+    "test": "vitest run --coverage",
     "lint": "standard --fix"
   },
   "dependencies": {
     "@kalisio/common-core": "catalog:",
     "@kalisio/common-time": "catalog:",
-    "lodash": "catalog:",
-    "moment": "catalog:",
     "winston": "catalog:"
   },
   "peerDependencies": {

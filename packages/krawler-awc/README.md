@@ -6,11 +6,11 @@ _Job scraping METAR and TAF data from the Aviation Weather Center._
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://kalisio.github.io/krawler-ekosystem/packages/krawler-awc).
+See the [documentation](https://kalisio.github.io/krawler-ekosystem/packages/krawler-awc/).
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](../../LICENSE.md).
 
 Copyright (c) 2026 [Kalisio](https://kalisio.com)
 

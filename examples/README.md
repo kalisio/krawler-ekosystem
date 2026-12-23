@@ -20,7 +20,7 @@ This package bundles several ready-to-run examples demonstrating how to build ET
 
 ## Running an example
 
-Each example ships with a `jobfile.js`. Use the `krawler` CLI:
+From `examples/`, use the package scripts or pass a job file to the CLI. The CSV and Docker examples have multiple job files. The extension example runs with `pnpm example:extend`.
 
 ```bash
 pnpm example:adsb

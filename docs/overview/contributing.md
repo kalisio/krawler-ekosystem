@@ -10,8 +10,7 @@ outline: [2, 3]
 
 > [!IMPORTANT]
 > Before getting started, make sure you have the following prerequisites installed:
-> - [Node.js](https://nodejs.org/) >= 20
-> - [pnpm](https://pnpm.io/) >= 10
+> - [Node.js](https://nodejs.org/) >= 24
 
 ```bash
 # Clone the repository
@@ -86,7 +85,7 @@ which provides a set of rules to make commit messages more readable when looking
 
 The commit message should be structured as follows:
 
-```
+```text
 <type>[optional scope]: <subject>[optional `breaking`]
 ```
 

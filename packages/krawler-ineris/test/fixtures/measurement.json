@@ -1,0 +1,10 @@
+{
+  "type": "Feature",
+  "geometry": { "type": "Point", "coordinates": [-61.002586, 14.610653] },
+  "properties": {
+    "measurementId": "FR39009-a1-2026-01-01T14:00:00.000Z",
+    "stationCode": "FR39009", "name": "Lamentin", "zasCode": "FR02001",
+    "statistic": "a1", "pm25": 12.5, "no2": null
+  },
+  "time": "2026-01-01T14:00:00.000Z"
+}

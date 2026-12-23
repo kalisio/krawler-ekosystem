@@ -1,16 +1,67 @@
 # krawler-ineris
 
-_A Krawler jobs designed to scrape data from INERIS_
+_Krawler jobs for GEOD’AIR observations and PREV’AIR forecasts_
 
----
+## Running the jobs
 
-## Documentation
+Run `krawler <jobfile>` from this package using Node.js 24. In Docker, set
+`JOBFILE` to the filename and `CRON` to the schedule. The image defaults to
+`jobfile.geodair.measurements.js` at midnight with an initial run on startup.
+For continuous hourly coverage, schedule the measurement jobs hourly.
 
-Refer to the [documentation](git://github.com/kalisio/krawler-ekosystem)
+| Jobfile | Inputs and output |
+| --- | --- |
+| `jobfile.geodair.stations.js` | Uses `API_KEY` to populate `geodair-stations`. |
+| `jobfile.geodair.measurements.js` | Uses `API_KEY` and one `FAMILY` (default `2000`) to populate `geodair-measurements`. |
+| `jobfile.prevair.measurements.js` | Reads `geodair-measurements` from `DB_URL` and writes GeoJSON. |
+| `jobfile.prevair.forecast.js` | Downloads NetCDF resources from data.gouv.fr and uses GDAL with netCDF and COG support. |
+
+The MongoDB jobs use `DB_URL` (default `mongodb://127.0.0.1:27017/geodair`).
+Both measurement jobs accept one `STATISTIC` (default `hourly-mean`).
+`POLLUTANTS` is a comma-separated list of GEOD’AIR codes. The jobs keep
+compatible pollutants and reject an empty selection. `LOOKBACK_PERIOD`
+defaults to `PT6H` for hourly data and `P2D` for daily data.
+
+| Statistic | GEOD’AIR | PREV’AIR | Frequency | Pollutants |
+| --- | --- | --- | --- | --- |
+| hourly-mean | a1 | | PT1H | All |
+| daily-mean | a2 | MOY | P1D | All |
+| daily-max | a10 | MAX | P1D | All |
+| rolling-mean-8h | a3 | | PT1H | CO and O3 |
+| daily-max-8h | a4 | | P1D | CO and O3 |
+
+MongoDB keys retain the GEOD’AIR code and the CSV end instant, including
+for daily statistics. The [GEOD’AIR export convention](https://www.geodair.fr/themes/custom/geodair_gp_theme/images/Geodair_Description_exports.pdf)
+uses UTC for mainland France and local time for the overseas departments.
+GeoJSON timestamps are UTC instants.
+
+The forecast job accepts `STATISTICS=daily-mean,daily-max` and an optional
+`PRODUCTION_DATE` in YYYY-MM-DD or YYYYMMDD format. It selects the latest
+matching production by default. J0 is the production day and J3 is three
+calendar days later.
+Forecast COGs use Float32 with DEFLATE and the floating-point predictor.
+The native grid, georeferencing, concentration units and NoData are preserved.
+
+## Files and optional publication
+
+Both PREV’AIR jobs write under `PATH_DATA` (default `./output/data`).
+
+- `<territory>/measurements/<statistic>/<pollutant>/<end-UTC>.geojson`
+- `metropole/forecasts/chimere/<statistic>/<pollutant>/<production>/<validity>.tif`
+
+For S3 publication, install rclone and set `S3_ENDPOINT`, `S3_REGION`,
+`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and `S3_BUCKET`.
+`S3_BUCKET_PATH` optionally prefixes the relative paths. The bucket must
+already exist. A partial configuration emits a warning and keeps files local.
+Each successful run uses `rclone copy` with a manifest limited to its final
+GeoJSON or COG files. Remote files are never deleted and bucket ACLs are unchanged.
+
+Run `pnpm test` and `pnpm lint` locally. The offline GDAL integration test
+requires `gdal_create`, `gdal_translate` and `gdalinfo`.
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](LICENSE.md).
 
 Copyright (c) 2026-present [KALISIO](https://github.com/kalisio)
 

@@ -6,11 +6,11 @@ _A minimalist geospatial ETL_
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://github.com/kalisio/krawler-ekosystem/packages/krawler).
+See the [documentation](https://kalisio.github.io/krawler-ekosystem/packages/krawler/).
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](LICENSE.md).
 
 Copyright (c) 2017-present [Kalisio](https://kalisio.com)
 

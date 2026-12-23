@@ -6,11 +6,11 @@ _A Krawler job designed to scrape data from the Météo-France public API_
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://kalisio.github.io/krawler-ekosystem/packages/krawler-meteofrance).
+See the [documentation](https://kalisio.github.io/krawler-ekosystem/packages/krawler-meteofrance/).
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](LICENSE.md).
 
 Copyright (c) 2026 [Kalisio](https://kalisio.com)
 

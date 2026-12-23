@@ -1,0 +1,28 @@
+{
+  "resources": [
+    {
+      "title": "PREVAIR.prevision.20261221.MAXJ5.O3.public.nc",
+      "url": "https://static.data.gouv.fr/resources/previous.nc"
+    },
+    {
+      "title": "PREVAIR.prevision.20261222.MAXJ0.NO2.public.nc",
+      "url": "https://static.data.gouv.fr/resources/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france/aa253a21-9c77-4902-aee1-ead919e3f254/20261222-061546/prevair.prevision.20261222.maxj0.no2.public.nc"
+    },
+    {
+      "title": "PREVAIR.prevision.20261222.MOYJ3.PM25.public.nc",
+      "url": "https://static.data.gouv.fr/resources/mean.nc"
+    },
+    {
+      "title": "PREVAIR.prevision.20261222.MOYJ3.PM25.public.nc",
+      "url": "https://static.data.gouv.fr/resources/duplicate.nc"
+    },
+    {
+      "title": "NO2_CHI2023_AS_FRAM_DAVE_20261223_D+0.jpg",
+      "url": "https://static.data.gouv.fr/resources/preview.jpg"
+    },
+    {
+      "title": "PREVAIR.prevision.20261223.MOYJ0.PM10.public.nc",
+      "url": "http://localhost/invalid.nc"
+    }
+  ]
+}

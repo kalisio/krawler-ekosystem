@@ -1,0 +1,13 @@
+{
+  "driverShortName": "netCDF",
+  "size": [534, 755],
+  "geoTransform": [-5.499995, 0.03125, 0, 52.2969625, 0, -0.015625],
+  "metadata": {
+    "": {
+      "lon#units": "degrees_east",
+      "lat#units": "degrees_north",
+      "NC_GLOBAL#Production": "CHIMERE Air Quality Model combined to surface real time observations"
+    }
+  },
+  "bands": [{ "band": 1, "type": "Float64" }]
+}

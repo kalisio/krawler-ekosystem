@@ -1,8 +1,9 @@
+import { normalizeStation } from './src/geodair/stations.js'
+import { API_BASE_URL } from './src/geodair/api.js'
 import winston from 'winston'
 
 const API_KEY = process.env.API_KEY
 const DB_URL = process.env.DB_URL || 'mongodb://127.0.0.1:27017/geodair'
-const API_BASE_URL = 'https://www.geodair.fr/api-ext'
 
 export default {
   id: 'geodair-stations',
@@ -34,31 +35,7 @@ export default {
         apply: {
           perItem: false,
           function: (item) => {
-            item.data = item.data.map(row => ({
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [
-                  Number(row.Longitude),
-                  Number(row.Latitude)
-                ]
-              },
-              properties: {
-                stationCode: row.Code,
-                name: row.Nom,
-                alias: row.Alias,
-                description: row.Description,
-                type: row['Type de site'],
-                status: row.Etat,
-                environment: row.Implantation,
-                mobility: row.Mobilité,
-                altitude: Number(row.Altitude),
-                organization: row.Organisme,
-                organizationCode: row['Code organisme'],
-                city: row.Commune,
-                cityCode: row['Code commune']
-              }
-            }))
+            item.data = item.data.map(normalizeStation)
           }
         },
         log: (logger, item) => { logger.info(`Found ${item.data.length} stations`) },

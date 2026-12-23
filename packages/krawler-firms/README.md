@@ -6,11 +6,11 @@ _A Krawler based service to download data from the Fire Information for Resource
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://kalisio.github.io/krawler-ekosystem/packages/krawler-firms).
+See the [documentation](https://kalisio.github.io/krawler-ekosystem/packages/krawler-firms/).
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](../../LICENSE.md).
 
 Copyright (c) 2026 [Kalisio](https://kalisio.com)
 

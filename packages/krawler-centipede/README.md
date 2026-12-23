@@ -6,11 +6,11 @@ _A Krawler based service to get the antennas status of the RTK Centipede Network
 
 ## Documentation
 
-Detailed documentation is available at the following [link](https://kalisio.github.io/krawler-ekosystem/packages/krawler-centipede).
+See the [documentation](https://kalisio.github.io/krawler-ekosystem/packages/krawler-centipede/).
 
 ## License
 
-Licensed under the [MIT license](LICENSE).
+Licensed under the [MIT license](../../LICENSE.md).
 
 Copyright (c) 2026 [Kalisio](https://kalisio.com)
 
