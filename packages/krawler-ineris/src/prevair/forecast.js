@@ -116,7 +116,12 @@ export async function checkGdal () {
 }
 
 function rasterCrs (info) {
-  return info.stac?.['proj:epsg'] ?? info.coordinateSystem?.wkt
+  const epsg = info.stac?.['proj:epsg']
+  if (is.integer(epsg)) return epsg
+  const wkt = info.coordinateSystem?.wkt
+  const match = wkt?.match(/ID\["EPSG",\s*(\d+)\]\s*\]\s*$/)
+  if (match) return Number(match[1])
+  return wkt
 }
 
 export async function inspectForecast (input) {
