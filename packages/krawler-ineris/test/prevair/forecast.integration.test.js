@@ -43,7 +43,7 @@ it.runIf(available)('converts an offline NetCDF through the fs store and Krawler
   vi.stubEnv('PRODUCTION_DATE', '20261221')
   vi.stubEnv('S3_ENDPOINT', undefined)
   request.mockReturnValueOnce({ fetch: async () => Response.json(catalogue) })
-  const { default: job } = await import('../../jobfile.prevair.forecast.js')
+  const { default: job } = await import('../../jobfile.prevair-forecast.js')
   const storesService = services.stores()
   const tasksService = services.tasks({ storesService })
   tasksService.registerGenerator('http', () => createReadStream(file))

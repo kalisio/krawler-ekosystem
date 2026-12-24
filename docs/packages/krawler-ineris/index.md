@@ -48,7 +48,7 @@ Both examples use a local MongoDB instance. Replace the placeholder with your Ge
 Update the [station catalogue](./Geodair/stations.md#configuration) in MongoDB.
 
 ```bash
-API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair.stations.js
+API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair-stations.js
 ```
 
 #### Pollutant measurements
@@ -66,7 +66,7 @@ API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair-measurements.
 Export the hourly measurements imported above as [GeoJSON files](./Prevair/measurements.md#configuration) by territory and pollutant.
 
 ```bash
-pnpm exec krawler jobfile.prevair.measurements.js
+pnpm exec krawler jobfile.prevair-measurements.js
 ```
 
 #### Air quality forecast
@@ -74,5 +74,5 @@ pnpm exec krawler jobfile.prevair.measurements.js
 Convert the latest available [daily mean and maximum forecasts](./Prevair/forecast.md#configuration) into Cloud Optimized GeoTIFFs using GDAL.
 
 ```bash
-pnpm exec krawler jobfile.prevair.forecast.js
+pnpm exec krawler jobfile.prevair-forecast.js
 ```

@@ -11,10 +11,10 @@ For continuous hourly coverage, schedule the measurement jobs hourly.
 
 | Jobfile | Inputs and output |
 | --- | --- |
-| `jobfile.geodair.stations.js` | Uses `API_KEY` to populate `geodair-stations`. |
+| `jobfile.geodair-stations.js` | Uses `API_KEY` to populate `geodair-stations`. |
 | `jobfile.geodair-measurements.js` | Uses `API_KEY` and one `FAMILY` (default `2000`) to populate `geodair-measurements`. |
-| `jobfile.prevair.measurements.js` | Reads `geodair-measurements` from `DB_URL` and writes GeoJSON. |
-| `jobfile.prevair.forecast.js` | Downloads NetCDF resources from data.gouv.fr and uses GDAL with netCDF and COG support. |
+| `jobfile.prevair-measurements.js` | Reads `geodair-measurements` from `DB_URL` and writes GeoJSON. |
+| `jobfile.prevair-forecast.js` | Downloads NetCDF resources from data.gouv.fr and uses GDAL with netCDF and COG support. |
 
 The MongoDB jobs use `DB_URL` (default `mongodb://127.0.0.1:27017/geodair`).
 Both measurement jobs accept one `STATISTIC` (default `hourly-mean`).
