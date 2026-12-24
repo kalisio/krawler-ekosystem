@@ -4,7 +4,7 @@ title: Geod’air measurements
 
 # Geod’air measurements
 
-`jobfile.geodair.measurements.js` imports one pollutant family and one statistic per run into MongoDB for [PREV’AIR measurements](../Prevair/measurements.md).
+`jobfile.geodair-measurements.js` imports one pollutant family and one statistic per run into MongoDB for [PREV’AIR measurements](../Prevair/measurements.md).
 
 The import does not require the [station catalogue](./stations.md).
 

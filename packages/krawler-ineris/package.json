@@ -4,6 +4,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build:geodair-stations": "DOCKER_BUILDKIT=1 docker build --build-arg KRAWLER_TAG=${KRAWLER_TAG:-$(node -p \"require('./package.json').krawler.version\")} -t ${KALISIO_DOCKERHUB_URL:-docker.io}/kalisio/k-ineris:geodair-stations-${IMAGE_TAG:-dev} -f dockerfile.geodair-stations ../..",
+    "build:geodair-measurements": "DOCKER_BUILDKIT=1 docker build --build-arg KRAWLER_TAG=${KRAWLER_TAG:-$(node -p \"require('./package.json').krawler.version\")} -t ${KALISIO_DOCKERHUB_URL:-docker.io}/kalisio/k-ineris:geodair-measurements-${IMAGE_TAG:-dev} -f dockerfile.geodair-measurements ../..",
+    "build:prevair-measurements": "DOCKER_BUILDKIT=1 docker build --build-arg KRAWLER_TAG=${KRAWLER_TAG:-$(node -p \"require('./package.json').krawler.version\")} -t ${KALISIO_DOCKERHUB_URL:-docker.io}/kalisio/k-ineris:prevair-measurements-${IMAGE_TAG:-dev} -f dockerfile.prevair-measurements ../..",
+    "build:prevair-forecast": "DOCKER_BUILDKIT=1 docker build --build-arg KRAWLER_TAG=${KRAWLER_TAG:-$(node -p \"require('./package.json').krawler.version\")} -t ${KALISIO_DOCKERHUB_URL:-docker.io}/kalisio/k-ineris:prevair-forecast-${IMAGE_TAG:-dev} -f dockerfile.prevair-forecast ../..",
+    "lint": "standard --fix",
+    "release": "git tag \"${npm_package_name}@${npm_package_version}\"",
+    "postrelease": "git push origin \"refs/tags/${npm_package_name}@${npm_package_version}\"",
+    "test": "vitest run --coverage"
+  },
   "keywords": [
     "prevair",
     "geodair",
@@ -28,10 +38,6 @@
     "url": "git://github.com/kalisio/krawler-ekosystem/issues"
   },
   "homepage": "git://github.com/kalisio/krawler-ekosystem/tree/main/packages/krawler-ineris",
-  "scripts": {
-    "test": "vitest run --coverage",
-    "lint": "standard --fix"
-  },
   "dependencies": {
     "@kalisio/common-core": "catalog:",
     "@kalisio/common-time": "catalog:",

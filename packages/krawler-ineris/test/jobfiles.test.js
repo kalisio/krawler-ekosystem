@@ -25,7 +25,7 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
   vi.stubEnv('STATISTIC', 'hourly-mean')
   vi.stubEnv('LOOKBACK_PERIOD', 'PT6H')
   const { default: stations } = await import('../jobfile.geodair.stations.js')
-  const { default: ingest } = await import('../jobfile.geodair.measurements.js')
+  const { default: ingest } = await import('../jobfile.geodair-measurements.js')
   const { default: publish } = await import('../jobfile.prevair.measurements.js')
   for (const job of [ingest, publish]) job.hooks.jobs.before.apply.function(job)
   expect(ingest.hooks.jobs.before.printEnv).toMatchObject({ TTL: 604800, TIMEOUT: 3600000 })
@@ -64,7 +64,7 @@ it('refreshes daily windows and preserves producer codes across scheduled runs',
   vi.stubEnv('STATISTIC', 'daily-max')
   vi.stubEnv('LOOKBACK_PERIOD', undefined)
   vi.stubEnv('POLLUTANTS', undefined)
-  const { default: ingest } = await import('../jobfile.geodair.measurements.js')
+  const { default: ingest } = await import('../jobfile.geodair-measurements.js')
   const { default: publish } = await import('../jobfile.prevair.measurements.js')
   for (const day of ['2026-01-03', '2026-01-04']) {
     vi.setSystemTime(new Date(day))

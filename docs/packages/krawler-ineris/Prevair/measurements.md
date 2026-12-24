@@ -5,7 +5,7 @@ description: Export Geod’air station observations as GeoJSON by territory and 
 
 # PREV’AIR measurements
 
-`jobfile.prevair.measurements.js` exports one observation statistic per run. Use the lookback window to refresh recent maps when station readings arrive late.
+`jobfile.prevair-measurements.js` exports one observation statistic per run. Use the lookback window to refresh recent maps when station readings arrive late.
 
 ## Inputs
 

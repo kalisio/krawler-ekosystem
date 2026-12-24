@@ -6,13 +6,13 @@ _Krawler jobs for GEOD’AIR observations and PREV’AIR forecasts_
 
 Run `krawler <jobfile>` from this package using Node.js 24. In Docker, set
 `JOBFILE` to the filename and `CRON` to the schedule. The image defaults to
-`jobfile.geodair.measurements.js` at midnight with an initial run on startup.
+`jobfile.geodair-measurements.js` at midnight with an initial run on startup.
 For continuous hourly coverage, schedule the measurement jobs hourly.
 
 | Jobfile | Inputs and output |
 | --- | --- |
 | `jobfile.geodair.stations.js` | Uses `API_KEY` to populate `geodair-stations`. |
-| `jobfile.geodair.measurements.js` | Uses `API_KEY` and one `FAMILY` (default `2000`) to populate `geodair-measurements`. |
+| `jobfile.geodair-measurements.js` | Uses `API_KEY` and one `FAMILY` (default `2000`) to populate `geodair-measurements`. |
 | `jobfile.prevair.measurements.js` | Reads `geodair-measurements` from `DB_URL` and writes GeoJSON. |
 | `jobfile.prevair.forecast.js` | Downloads NetCDF resources from data.gouv.fr and uses GDAL with netCDF and COG support. |
 

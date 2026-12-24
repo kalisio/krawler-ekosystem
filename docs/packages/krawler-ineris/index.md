@@ -56,7 +56,7 @@ API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair.stations.js
 Import [hourly pollutant concentrations](./Geodair/measurements.md#configuration) from the last six hours into MongoDB.
 
 ```bash
-API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair.measurements.js
+API_KEY='<your-geodair-api-key>' pnpm exec krawler jobfile.geodair-measurements.js
 ```
 
 ### PREV’AIR

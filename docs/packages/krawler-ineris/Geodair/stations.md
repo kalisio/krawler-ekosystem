@@ -4,7 +4,7 @@ title: Geod’air stations
 
 # Geod’air stations
 
-`jobfile.geodair.stations.js` updates the MongoDB catalogue of French air quality monitoring stations. The [measurement import](./measurements.md) runs independently.
+`jobfile.geodair-stations.js` updates the MongoDB catalogue of French air quality monitoring stations. The [measurement import](./measurements.md) runs independently.
 
 ## Inputs
 
