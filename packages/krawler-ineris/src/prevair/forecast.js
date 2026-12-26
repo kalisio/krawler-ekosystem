@@ -67,7 +67,7 @@ export function selectForecasts (resources, requestedDate, selected = forecastSt
     const key = getForecastKey(forecast)
     if (!day.has(key)) day.set(key, { ...forecast, key, url: resource.url })
   }
-  let day = [...days.keys()].sort().at(-1)
+  let day = [...days.keys()].sort((a, b) => a.localeCompare(b)).at(-1)
   if (is.defined(requested)) day = date.format(requested, 'YYYY-MM-DD')
   if (!days.has(day)) throw new Error('No PREV’AIR forecasts available for the requested production')
   return [...days.get(day).values()]

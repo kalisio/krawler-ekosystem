@@ -1,3 +1,4 @@
+import { promisify } from 'util'
 import _ from 'lodash'
 import compress from 'compression'
 import cors from 'cors'
@@ -196,9 +197,7 @@ export function getServer () {
 export async function destroyApp (instance = server) {
   if (!instance) return
   if (instance.listening) {
-    await new Promise((resolve, reject) => {
-      instance.close(error => error ? reject(error) : resolve())
-    })
+    await promisify(instance.close).call(instance)
   }
   await syncClosing
 }
