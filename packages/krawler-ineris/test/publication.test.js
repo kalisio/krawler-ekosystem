@@ -1,12 +1,16 @@
-import { expect, it, vi, onTestFinished } from 'vitest'
+import { afterEach, expect, it, vi, onTestFinished } from 'vitest'
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
+import { logger } from '@kalisio/krawler'
 import { createPublication, dataPath, publicationEnabled } from '../src/publication.js'
 
-vi.mock('node:child_process', () => ({
+vi.mock('node:child_process', async importOriginal => ({
+  ...await importOriginal(),
   execFile: (tool, args, callback) => callback(null, '')
 }))
+
+afterEach(() => vi.restoreAllMocks())
 
 const env = {
   S3_ENDPOINT: 'https://storage.example.org',
@@ -17,16 +21,17 @@ const env = {
 }
 
 it('keeps absent configuration silent and local', () => {
-  const warn = vi.fn()
-  expect(createPublication('data', {}, warn)).toEqual({ after: {}, error: {} })
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  expect(createPublication('data', {})).toEqual({ after: {}, error: {} })
   expect(warn).not.toHaveBeenCalled()
 })
 
 it.each(Object.keys(env))('disables publication for missing or blank %s', key => {
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
   for (const value of [undefined, '', '  ']) {
-    const warn = vi.fn()
+    warn.mockClear()
     const config = { ...env, [key]: value }
-    expect(createPublication('data', config, warn).after).toEqual({})
+    expect(createPublication('data', config).after).toEqual({})
     expect(warn).toHaveBeenCalledOnce()
     for (const secret of Object.values(env)) expect(JSON.stringify(warn.mock.calls)).not.toContain(secret)
   }
@@ -39,10 +44,10 @@ it.each(['', '  ', '///'])('publishes at the bucket root for prefix %j', value =
 
 it.each(['../outside', 'air/./data', 'air/../data', 'air\\data', 'air\ndata'])('keeps unsafe prefix %j local', value => {
   const config = { ...env, S3_BUCKET_PATH: value }
-  const warn = vi.fn()
-  expect(createPublication('data', config, warn)).toEqual({ after: {}, error: {} })
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  expect(createPublication('data', config)).toEqual({ after: {}, error: {} })
   expect(warn).toHaveBeenCalledOnce()
-  expect(publicationEnabled(config, vi.fn())).toBe(false)
+  expect(publicationEnabled(config)).toBe(false)
 })
 
 it('only adds a single copy command for successful jobs with final files', () => {
@@ -101,7 +106,7 @@ it('resolves the shared output directory', () => {
 })
 
 it.each([{ S3_BUCKET_PATH: 'only' }, { ...env, S3_BUCKET: '../outside' }])('warns for invalid bucket configuration', config => {
-  const warn = vi.fn()
-  expect(publicationEnabled(config, warn)).toBe(false)
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  expect(publicationEnabled(config)).toBe(false)
   expect(warn).toHaveBeenCalledOnce()
 })

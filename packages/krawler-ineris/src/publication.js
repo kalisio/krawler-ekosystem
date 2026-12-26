@@ -4,6 +4,7 @@ import { writeFile, rm } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { is } from '@kalisio/common-core/predicates'
+import { logger } from '@kalisio/krawler'
 
 const variables = ['S3_ENDPOINT', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_BUCKET', 'S3_REGION']
 const execute = promisify(execFile)
@@ -12,10 +13,10 @@ export function dataPath (env = process.env) {
   return path.resolve(env.PATH_DATA?.trim() || './output/data')
 }
 
-function publicationDestination (env, warn = console.warn) {
+function publicationDestination (env) {
   if (variables.every(key => is.nonEmptyString(env[key]))) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(env.S3_BUCKET)) {
-      warn('Invalid S3_BUCKET. Keeping PREV’AIR outputs local.')
+      logger.warn('Invalid S3_BUCKET. Keeping PREV’AIR outputs local.')
       return
     }
     const { S3_BUCKET_PATH: value = '' } = env
@@ -24,14 +25,14 @@ function publicationDestination (env, warn = console.warn) {
       if (!prefix) return env.S3_BUCKET
       if (is.safeRelativePath(prefix)) return `${env.S3_BUCKET}/${prefix}`
     }
-    warn('Invalid S3_BUCKET_PATH. Keeping PREV’AIR outputs local.')
+    logger.warn('Invalid S3_BUCKET_PATH. Keeping PREV’AIR outputs local.')
     return
   }
-  if (is.defined(env.S3_BUCKET_PATH) || variables.some(key => is.defined(env[key]))) warn('Incomplete S3 configuration. Keeping PREV’AIR outputs local.')
+  if (is.defined(env.S3_BUCKET_PATH) || variables.some(key => is.defined(env[key]))) logger.warn('Incomplete S3 configuration. Keeping PREV’AIR outputs local.')
 }
 
-export function publicationEnabled (env, warn) {
-  return publicationDestination(env, warn) !== undefined
+export function publicationEnabled (env) {
+  return publicationDestination(env) !== undefined
 }
 
 function rcloneCommand (directory, remote, destination, manifest) {
@@ -61,8 +62,8 @@ function configureRemote (prefix, env) {
   process.env[prefix + 'SECRET_ACCESS_KEY'] = env.S3_SECRET_ACCESS_KEY
 }
 
-export function createPublication (outputDir, env = process.env, warn) {
-  const destination = publicationDestination(env, warn)
+export function createPublication (outputDir, env = process.env) {
+  const destination = publicationDestination(env)
   if (!destination) return { after: {}, error: {} }
   const directory = path.resolve(outputDir)
   const remote = 'prevair' + randomUUID().replaceAll('-', '')

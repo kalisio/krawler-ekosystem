@@ -92,7 +92,7 @@ async function callDatagouvApi (apiUrl, apiKey, method, endpoint, options = {}) 
   let result = {}
   try {
     result = (body ? JSON.parse(body) : {})
-  } catch (error) {
+  } catch {
     result = body
   }
   if (!response.ok) throw new Error(`data.gouv.fr API error ${response.status} on ${method} ${url}: ${JSON.stringify(result)}`)

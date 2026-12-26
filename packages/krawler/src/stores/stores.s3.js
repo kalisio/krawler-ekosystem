@@ -31,7 +31,7 @@ function regionFromEndpoint (endpoint) {
   const host = String(typeof endpoint === 'string' ? endpoint : endpoint.hostname)
     .replace(/^https?:\/\//, '')
     .replace(/[:/].*$/, '')
-  const match = host.match(/^s3[.-]([a-z0-9-]+)\./i)
+  const match = /^s3[.-]([a-z0-9-]+)\./i.exec(host)
   // s3.amazonaws.com carries no region in the host, do not read 'amazonaws' as one
   if (!match || host.split('.').length < 4) return undefined
   return match[1].toLowerCase()
@@ -104,8 +104,8 @@ function createStore (options, id) {
       client.send(new HeadObjectCommand({ Bucket, Key: toKey(existsOptions) }))
         .then(() => callback(null, true))
         .catch((error) => {
-          const status = error && error.$metadata ? error.$metadata.httpStatusCode : undefined
-          if (status === 404 || error.name === 'NotFound' || error.name === 'NoSuchKey') return callback(null, false)
+          const status = error?.$metadata?.httpStatusCode
+          if (status === 404 || error?.name === 'NotFound' || error?.name === 'NoSuchKey') return callback(null, false)
           callback(error)
         })
     },
