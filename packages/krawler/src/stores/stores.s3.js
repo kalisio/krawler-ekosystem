@@ -30,7 +30,7 @@ function regionFromEndpoint (endpoint) {
   if (!endpoint) return undefined
   const host = String(typeof endpoint === 'string' ? endpoint : endpoint.hostname)
     .replace(/^https?:\/\//, '')
-    .replace(/[:/].*$/, '')
+    .split(/[:/]/, 1)[0]
   const match = /^s3[.-]([a-z0-9-]+)\./i.exec(host)
   // s3.amazonaws.com carries no region in the host, do not read 'amazonaws' as one
   if (!match || host.split('.').length < 4) return undefined
