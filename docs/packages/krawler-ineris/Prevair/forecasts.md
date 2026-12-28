@@ -1,11 +1,11 @@
 ---
-title: PREV’AIR forecast
+title: PREV’AIR forecasts
 description: Convert metropolitan France CHIMERE forecasts to Cloud Optimized GeoTIFFs
 ---
 
-# PREV’AIR forecast
+# PREV’AIR forecasts
 
-`jobfile.prevair-forecast.js` converts daily pollutant concentration forecasts for metropolitan France into Cloud Optimized GeoTIFFs (COGs). Each run covers one production date and requires no MongoDB connection.
+`jobfile.prevair-forecasts.js` converts daily pollutant concentration forecasts for metropolitan France into Cloud Optimized GeoTIFFs (COGs). Each run covers one production date and requires no MongoDB connection.
 
 ## Inputs
 

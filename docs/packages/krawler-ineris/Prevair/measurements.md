@@ -38,7 +38,7 @@ Use the database and statistic populated by the [Geod’air import](../Geodair/m
 
 ### PREV’AIR storage {#prev-air-storage}
 
-This job and the [forecast job](./forecast.md) write local files and replace matching paths on subsequent runs. They apply no automatic expiry. To publish to S3, supply all five required S3 variables. An incomplete configuration or invalid bucket name or prefix triggers a warning and leaves the files local.
+This job and the [forecast job](./forecasts.md) write local files and replace matching paths on subsequent runs. They apply no automatic expiry. To publish to S3, supply all five required S3 variables. An incomplete configuration or invalid bucket name or prefix triggers a warning and leaves the files local.
 
 After a successful run, the job copies only the final files from that run, preserving their relative paths under the optional prefix. It leaves other objects and bucket ACLs unchanged.
 

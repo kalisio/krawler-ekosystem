@@ -27,7 +27,7 @@ function convert (assignCrs) {
 }
 
 export default {
-  id: 'prevair-forecast',
+  id: 'prevair-forecasts',
   store: 'forecast',
   options: { workersLimit: 1, faultTolerant: false },
   taskTemplate: { type: 'http' },

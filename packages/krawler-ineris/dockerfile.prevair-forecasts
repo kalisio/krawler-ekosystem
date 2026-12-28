@@ -14,7 +14,7 @@ COPY packages/krawler-ineris/package.json ./packages/krawler-ineris/
 
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter krawler-ineris --prod
 
-COPY packages/krawler-ineris/jobfile.prevair-forecast.js ./packages/krawler-ineris/
+COPY packages/krawler-ineris/jobfile.prevair-forecasts.js ./packages/krawler-ineris/
 COPY packages/krawler-ineris/src/ ./packages/krawler-ineris/src/
 
 FROM kalisio/krawler:${KRAWLER_TAG}
@@ -34,4 +34,4 @@ USER node
 WORKDIR /app/packages/krawler-ineris
 
 HEALTHCHECK NONE
-CMD ["krawler", "./jobfile.prevair-forecast.js"]
+CMD ["krawler", "./jobfile.prevair-forecasts.js"]

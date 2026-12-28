@@ -41,7 +41,8 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
   expect(query['properties.statistic']).toBe(item.data[0].properties.statistic)
   await publish.hooks.tasks.after.apply.function(item)
   expect(item.fileCount).toBe(6)
-  const { default: forecast } = await import('../jobfile.prevair-forecast.js')
+  const { default: forecast } = await import('../jobfile.prevair-forecasts.js')
+  expect(forecast.id).toBe('prevair-forecasts')
   for (const job of [publish, forecast]) {
     expect(job.hooks.jobs.after.runCommand.match.predicate([item])).toBe(true)
     expect(job.hooks.jobs.error.runCommand).toBeUndefined()

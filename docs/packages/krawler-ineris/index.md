@@ -33,7 +33,7 @@ on the French open data portal.
 ### PREV’AIR
 
 - [Station measurements](./Prevair/measurements.md)
-- [Air quality forecast](./Prevair/forecast.md)
+- [Air quality forecasts](./Prevair/forecasts.md)
 
 ## Usage
 
@@ -69,10 +69,10 @@ Export the hourly measurements imported above as [GeoJSON files](./Prevair/measu
 pnpm exec krawler jobfile.prevair-measurements.js
 ```
 
-#### Air quality forecast
+#### Air quality forecasts
 
-Convert the latest available [daily mean and maximum forecasts](./Prevair/forecast.md#configuration) into Cloud Optimized GeoTIFFs using GDAL.
+Convert the latest available [daily mean and maximum forecasts](./Prevair/forecasts.md#configuration) into Cloud Optimized GeoTIFFs using GDAL.
 
 ```bash
-pnpm exec krawler jobfile.prevair-forecast.js
+pnpm exec krawler jobfile.prevair-forecasts.js
 ```
