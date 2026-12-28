@@ -12,6 +12,17 @@ it('combines normalized pollutants by station and UTC end time', () => {
   ])
 })
 
+it('keeps the influence of each pollutant and ignores missing ones', () => {
+  const influence = value => ({ "type d'influence": value })
+  const [result] = aggregateMeasurements([
+    { ...rows[0], ...influence(' Fond ') }, { ...rows[1], ...influence('Trafic') }
+  ], pollutants, 'a1')
+  expect(result.properties.influence).toEqual({ pm25: 'Fond', no2: 'Trafic' })
+  const [plain] = aggregateMeasurements([{ ...row, ...influence(' ') }], pollutants, 'a1')
+  expect(plain.properties).not.toHaveProperty('influence')
+  expect(() => aggregateMeasurements([{ ...row, ...influence(1) }], pollutants, 'a1')).toThrow(/Invalid influence/)
+})
+
 it('keeps stations and times separate and uses the last duplicate value', () => {
   const data = aggregateMeasurements([
     row, { ...row, valeur: '0' }, { ...row, 'code site': 'S2' },
@@ -47,7 +58,7 @@ it.each([
   [{ 'code site': '' }, /Invalid station/],
   [{ valeur: 'NaN' }, /Invalid measurement/],
   [{ valeur: undefined }, /Invalid measurement/],
-  [{ 'Date de fin': 'invalid' }, /invalid/i]
+  [{ 'Date de fin': '27/12/2026' }, /Invalid measurement end time: "27\/12\/2026"/]
 ])('rejects malformed rows %j', (fields, error) => {
   expect(() => aggregateMeasurements([{ ...row, ...fields }], pollutants, 'a1')).toThrow(error)
 })
@@ -78,6 +89,12 @@ it('rejects malformed batches and statistic codes', () => {
   expect(() => aggregateMeasurements({}, pollutants, 'a1')).toThrow(/rows/)
   expect(() => aggregateMeasurements([null], pollutants, 'a1')).toThrow(/row/)
   expect(() => aggregateMeasurements(rows, pollutants, 1)).toThrow(/statistic/)
+})
+
+it.each([['FR11', '2026-12-26T23:59:59.000Z'], ['FR04', '2026-12-26T19:59:59.000Z']])('reads the daily export format for %s', (region, instant) => {
+  const daily = { ...row, 'code zas': region, 'Date de fin': '2026/12/26 23:59:59' }
+  const [feature] = aggregateMeasurements([daily], pollutants, 'a2')
+  expect(feature.time.toISOString()).toBe(instant)
 })
 
 it.each([['FR11', '2026-01-02T00:00:00.000Z'], ['FR04', '2026-01-01T20:00:00.000Z']])('keeps the daily end instant for %s', (region, instant) => {

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { logger } from '@kalisio/krawler'
-import { createPublication, dataPath, publicationEnabled } from '../src/publication.js'
+import { createPublication, dataPath } from '../src/publication.js'
 
 vi.mock('node:child_process', async importOriginal => ({
   ...await importOriginal(),
@@ -47,7 +47,6 @@ it.each(['../outside', 'air/./data', 'air/../data', 'air\\data', 'air\ndata'])('
   const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
   expect(createPublication('data', config)).toEqual({ after: {}, error: {} })
   expect(warn).toHaveBeenCalledOnce()
-  expect(publicationEnabled(config)).toBe(false)
 })
 
 it.each(['private', 'public-read'])('passes the %s object ACL to rclone', acl => {
@@ -60,11 +59,9 @@ it.each(['', ' ', 'public-write', 'PUBLIC-READ', null])('keeps files local for i
   const config = { ...env, S3_ACL: acl }
   expect(createPublication('data', config)).toEqual({ after: {}, error: {} })
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('S3_ACL'))
-  expect(publicationEnabled(config)).toBe(false)
 })
 
 it('only adds a single copy command for successful jobs with final files', () => {
-  expect(publicationEnabled(env)).toBe(true)
   const hooks = createPublication('data', env)
   const { runCommand } = hooks.after
   expect(runCommand).toMatchObject({ perItem: false, spawn: true })
@@ -120,6 +117,6 @@ it('resolves the shared output directory', () => {
 
 it.each([{ S3_BUCKET_PATH: 'only' }, { ...env, S3_BUCKET: '../outside' }])('warns for invalid bucket configuration', config => {
   const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
-  expect(publicationEnabled(config)).toBe(false)
+  expect(createPublication('data', config)).toEqual({ after: {}, error: {} })
   expect(warn).toHaveBeenCalledOnce()
 })

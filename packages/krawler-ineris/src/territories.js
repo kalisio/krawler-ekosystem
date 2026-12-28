@@ -21,11 +21,9 @@ export const territories = [
   { id: 'mayotte', prevairCode: 'MAYOTT', geodairRegions: ['FR06'], timezone: 'Indian/Mayotte' }
 ]
 
-export const geodairTerritories = territories.filter(territory => territory.geodairRegions?.length)
-
 const byRegion = new Map()
-for (const territory of geodairTerritories) {
-  for (const region of territory.geodairRegions) byRegion.set(region, territory)
+for (const territory of territories) {
+  for (const region of territory.geodairRegions ?? []) byRegion.set(region, territory)
 }
 
 export function getGeodairTerritory (zasCode) {

@@ -41,7 +41,7 @@ export default {
   store: 'memory',
   options: {
     workersLimit: 1,
-    faultTolerant: true,
+    faultTolerant: false,
     timeout: TIMEOUT
   },
   taskTemplate: {

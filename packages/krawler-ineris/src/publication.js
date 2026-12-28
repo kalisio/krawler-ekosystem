@@ -24,7 +24,7 @@ function publicationDestination (env) {
       return
     }
     const { S3_BUCKET_PATH: value = '' } = env
-    if (typeof value === 'string' && !/[\r\n]/.test(value)) {
+    if (is.string(value) && !/[\r\n]/.test(value)) {
       const prefix = value.trim().split('/').filter(Boolean).join('/')
       if (!prefix) return env.S3_BUCKET
       if (is.safeRelativePath(prefix)) return `${env.S3_BUCKET}/${prefix}`
@@ -33,10 +33,6 @@ function publicationDestination (env) {
     return
   }
   if (is.defined(env.S3_ACL) || is.defined(env.S3_BUCKET_PATH) || variables.some(key => is.defined(env[key]))) logger.warn('Incomplete S3 configuration. Keeping PREV’AIR outputs local.')
-}
-
-export function publicationEnabled (env) {
-  return publicationDestination(env) !== undefined
 }
 
 function rcloneCommand (directory, remote, destination, manifest, acl = 'private') {

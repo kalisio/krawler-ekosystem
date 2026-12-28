@@ -13,7 +13,7 @@ For continuous hourly coverage, schedule the measurement jobs hourly.
 | --- | --- |
 | `jobfile.geodair-stations.js` | Uses `API_KEY` to populate `geodair-stations`. |
 | `jobfile.geodair-measurements.js` | Uses `API_KEY` and one `FAMILY` (default `2000`) to populate `geodair-measurements`. |
-| `jobfile.prevair-measurements.js` | Reads `geodair-measurements` from `DB_URL` and writes GeoJSON. |
+| `jobfile.prevair-measurements.js` | Reads `geodair-measurements` and `geodair-stations` from `DB_URL` and writes GeoJSON. |
 | `jobfile.prevair-forecasts.js` | Downloads NetCDF resources from data.gouv.fr and uses GDAL with netCDF and COG support. |
 | `jobfile.prevair-analyses.js` | Converts PREV’AIR daily analyses from NetCDF to COGs with GDAL. |
 
@@ -30,6 +30,11 @@ defaults to `PT6H` for hourly data and `P2D` for daily data.
 | daily-max | a10 | MAX | P1D | All |
 | rolling-mean-8h | a3 | | PT1H | CO and O3 |
 | daily-max-8h | a4 | | P1D | CO and O3 |
+
+Published measurements include the station's `environment` and `organization`
+when `geodair-stations` provides them. Run the stations job first.
+Only non-empty files are written. Daily statistics skip the current day, which is still incomplete.
+Measurements also include the GEOD’AIR `influence` (Fond, Trafic or Industrielle) of the station for the pollutant.
 
 MongoDB keys retain the GEOD’AIR code and the CSV end instant, including
 for daily statistics. The [GEOD’AIR export convention](https://www.geodair.fr/themes/custom/geodair_gp_theme/images/Geodair_Description_exports.pdf)

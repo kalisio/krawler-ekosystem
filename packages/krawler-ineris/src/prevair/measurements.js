@@ -4,26 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { is } from '@kalisio/common-core/predicates'
 import { cast } from '@kalisio/common-core/utilities'
 import { normalizePoint } from '../point.js'
-import { getGeodairTerritory, geodairTerritories } from '../territories.js'
-
-function getKey (territory, statistic, pollutant, time) {
-  return path.join(
-    territory,
-    'measurements',
-    statistic,
-    pollutant,
-    `${time}.geojson`
-  )
-}
-
-function addEmptyLayers (layers, time, pollutants, statistic) {
-  for (const { id: territory } of geodairTerritories) {
-    for (const pollutant of pollutants) {
-      const key = getKey(territory, statistic, pollutant, time)
-      layers.set(key, { type: 'FeatureCollection', features: [] })
-    }
-  }
-}
+import { getStatistic } from '../statistics.js'
+import { getGeodairTerritory } from '../territories.js'
 
 function getReadings (properties, pollutants) {
   const readings = new Map()
@@ -36,7 +18,23 @@ function getReadings (properties, pollutants) {
   return readings
 }
 
-function normalizeFeature (measurement, pollutants) {
+const stationFields = ['environment', 'organization']
+
+// Index the published station metadata by station code.
+export function indexStations (stations) {
+  if (!is.array(stations)) throw new Error('Invalid stations')
+  const index = new Map()
+  for (const { properties } of stations) {
+    const metadata = {}
+    for (const field of stationFields) {
+      if (is.nonEmptyString(properties[field])) metadata[field] = properties[field]
+    }
+    index.set(properties.stationCode, metadata)
+  }
+  return index
+}
+
+function normalizeFeature (measurement, pollutants, stations) {
   if (!is.plainObject(measurement?.properties)) throw new Error('Invalid measurement properties')
   const { geometry, properties } = measurement
   const territory = getGeodairTerritory(properties.zasCode)?.id
@@ -44,6 +42,7 @@ function normalizeFeature (measurement, pollutants) {
   if (!is.nonEmptyString(properties.measurementId)) throw new Error('Invalid measurement identifier')
   if (!is.nonEmptyString(properties.stationCode)) throw new Error('Invalid station code')
   if (is.defined(properties.name) && !is.string(properties.name)) throw new Error('Invalid station name')
+  const stationCode = properties.stationCode.trim()
   const time = cast.date(measurement.time)
   if (is.nil(time)) throw new Error('Invalid measurement time')
   if (geometry?.type !== 'Point' || !is.arrayOfLength(geometry.coordinates, 2)) {
@@ -52,40 +51,33 @@ function normalizeFeature (measurement, pollutants) {
   return {
     territory,
     readings: getReadings(properties, pollutants),
+    influence: properties.influence,
     time: time.toISOString(),
     geometry: normalizePoint(...geometry.coordinates),
     properties: {
       measurementId: properties.measurementId.trim(),
-      stationCode: properties.stationCode.trim(),
-      name: properties.name?.trim()
+      stationCode,
+      name: properties.name?.trim(),
+      ...stations.get(stationCode)
     }
   }
 }
 
-function addMeasurements (layers, feature, statistic) {
-  const { territory, time, geometry } = feature
-  for (const [pollutant, value] of feature.readings) {
-    const key = getKey(territory, statistic, pollutant, time)
-    layers.get(key).features.push({
-      type: 'Feature',
-      geometry,
-      properties: { ...feature.properties, statistic, [pollutant]: value },
-      time
-    })
-  }
-}
-
-export function groupMeasurements (measurements, pollutants, statistic) {
+export function groupMeasurements (measurements, pollutants, statistic, stations = new Map()) {
   if (!is.array(measurements)) throw new Error('Invalid measurements')
-  const times = new Set()
+  const daily = getStatistic(statistic).period === 'P1D'
   const layers = new Map()
   for (const measurement of measurements) {
-    const feature = normalizeFeature(measurement, pollutants)
-    if (!times.has(feature.time)) {
-      times.add(feature.time)
-      addEmptyLayers(layers, feature.time, pollutants, statistic)
+    const { territory, readings, influence, time, geometry, properties } = normalizeFeature(measurement, pollutants, stations)
+    // GEOD’AIR ends complete days at 23:59:59 local time and the current day at the last hour.
+    if (daily && !time.endsWith(':59:59.000Z')) continue
+    for (const [pollutant, value] of readings) {
+      const key = path.join(territory, 'measurements', statistic, pollutant, `${time}.geojson`)
+      if (!layers.has(key)) layers.set(key, { type: 'FeatureCollection', features: [] })
+      const reading = { ...properties, statistic, [pollutant]: value }
+      if (is.nonEmptyString(influence?.[pollutant])) reading.influence = influence[pollutant]
+      layers.get(key).features.push({ type: 'Feature', geometry, properties: reading, time })
     }
-    addMeasurements(layers, feature, statistic)
   }
   return layers
 }
@@ -106,5 +98,4 @@ export async function writeMeasurements (outputDir, layers) {
   for (const [key, collection] of layers) {
     await writeGeoJson(outputDir, key, collection)
   }
-  return layers.size
 }

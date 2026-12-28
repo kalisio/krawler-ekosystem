@@ -7,10 +7,15 @@ import { normalizeStationCode } from './stations.js'
 
 function parseTime (endTime, zasCode) {
   if (!is.nonEmptyString(endTime)) throw new Error('Invalid measurement end time')
-  return date.parse(endTime.trim(), {
-    format: 'YYYY-MM-DD HH:mm:ss',
-    timezone: getGeodairTerritory(zasCode)?.timezone ?? 'UTC'
-  })
+  try {
+    // Hourly exports separate dates with dashes, daily exports with slashes.
+    return date.parse(endTime.trim().replaceAll('/', '-'), {
+      format: 'YYYY-MM-DD HH:mm:ss',
+      timezone: getGeodairTerritory(zasCode)?.timezone ?? 'UTC'
+    })
+  } catch (cause) {
+    throw new Error(`Invalid measurement end time: ${JSON.stringify(endTime)}`, { cause })
+  }
 }
 
 function parseValue (row) {
@@ -39,6 +44,14 @@ function normalizeMeasurement (row, statistic) {
   }
 }
 
+// GEOD’AIR defines the influence (Fond, Trafic, Industrielle) for each pollutant of a station.
+function parseInfluence (row) {
+  const influence = row["type d'influence"]
+  if (is.nil(influence)) return undefined
+  if (!is.string(influence)) throw new Error('Invalid influence')
+  return influence.trim() || undefined
+}
+
 function getPollutant (row) {
   if (!is.plainObject(row)) throw new Error('Invalid measurement row')
   if (is.nil(row.Polluant)) return undefined
@@ -57,8 +70,11 @@ export function aggregateMeasurements (rows, pollutants, statistic) {
     const measurement = normalizeMeasurement(row, statistic.trim())
     const { measurementId } = measurement.properties
     const value = parseValue(row)
+    const influence = parseInfluence(row)
     if (!measurements.has(measurementId)) measurements.set(measurementId, measurement)
-    measurements.get(measurementId).properties[pollutant] = value
+    const { properties } = measurements.get(measurementId)
+    properties[pollutant] = value
+    if (influence) properties.influence = { ...properties.influence, [pollutant]: influence }
   }
   return Array.from(measurements.values())
 }

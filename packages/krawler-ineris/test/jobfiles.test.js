@@ -29,6 +29,7 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
   const { default: ingest } = await import('../jobfile.geodair-measurements.js')
   const { default: publish } = await import('../jobfile.prevair-measurements.js')
   for (const job of [ingest, publish]) job.hooks.jobs.before.apply.function(job)
+  for (const job of [stations, ingest, publish]) expect(job.options.faultTolerant).toBe(false)
   expect(ingest.hooks.jobs.before.printEnv).toMatchObject({ TTL: 604800, TIMEOUT: 3600000 })
   expect(new URL(ingest.tasks[0].options.url).searchParams.get('famille_polluant')).toBe('0001')
   const sites = { data: [station] }
@@ -41,7 +42,7 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
   expect(collection).toBe(ingest.hooks.tasks.after.updateMongoCollection.collection)
   expect(query['properties.statistic']).toBe(item.data[0].properties.statistic)
   await publish.hooks.tasks.after.apply.function(item)
-  expect(item.fileCount).toBe(6)
+  expect(item.files).toEqual([`martinique/measurements/hourly-mean/pm25/${measurement.time}.geojson`])
   const { default: forecast } = await import('../jobfile.prevair-forecasts.js')
   expect(forecast.id).toBe('prevair-forecasts')
   const { default: analysis } = await import('../jobfile.prevair-analyses.js')

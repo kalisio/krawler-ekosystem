@@ -48,7 +48,7 @@ it('retries the same missing export and strips the CSV BOM', async () => {
     expect(url).toBe('https://www.geodair.fr/api-ext/download?id=file-1.csv')
     expect(new Headers(options.headers).get('apikey')).toBe('secret')
   }
-  expect(debug.mock.calls).toEqual([['GEODAIR export not yet available, retrying...']])
+  expect(debug.mock.calls).toEqual([['Retrying request', { attempt: 1, status: 404 }]])
 })
 
 it.each([404, 408, 500, 502, 503, 504])('shares the retry limit across HTTP %i and missing exports', async status => {
@@ -56,7 +56,7 @@ it.each([404, 408, 500, 502, 503, 504])('shares the retry limit across HTTP %i a
   await expect(downloadExport('file', 'secret')).rejects.toThrow(/^GEODAIR HTTP 404$/)
   expect(fetch).toHaveBeenCalledTimes(3)
   expect(debug).toHaveBeenCalledTimes(2)
-  if (status !== 404) expect(debug).toHaveBeenCalledWith('Retrying request', { attempt: 1, status })
+  expect(debug).toHaveBeenCalledWith('Retrying request', { attempt: 1, status })
   expect(JSON.stringify(debug.mock.calls)).not.toContain('secret')
 })
 
