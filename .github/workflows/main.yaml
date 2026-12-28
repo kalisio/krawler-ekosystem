@@ -69,7 +69,8 @@ jobs:
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
-        run: bash ./scripts/run_tests.sh -s -r ${{ github.job }}
+        # Only use '-s' (run sonar scan) when running on master branch
+        run: bash ./scripts/run_tests.sh ${{ github.ref_name == 'master' && '-s' || '' }} -r ${{ github.job }}
 
   additional_tests:
     strategy:
@@ -140,11 +141,12 @@ jobs:
         run: bash ./scripts/build_krawler.sh -n ${{ matrix.node }} -d ${{ matrix.debian }} -p -r ${{ github.job }}
 
   build_package:
+    # Job builds are skipped on branches other than master
     name: Build package
     if: ${{
-      github.event_name == 'workflow_dispatch' && inputs.build_package ||
-      github.event_name == 'push' && github.ref_type == 'branch' && !contains(github.event.head_commit.message, 'skip jobs') ||
-      github.event_name == 'push' && github.ref_type == 'tag' && contains(github.ref_name, '/krawler-')
+      (github.event_name == 'workflow_dispatch' && inputs.build_package) ||
+      (github.event_name == 'push' && github.ref_type == 'branch' && gitub.ref_name == 'master' && !contains(github.event.head_commit.message, 'skip jobs')) ||
+      (github.event_name == 'push' && github.ref_type == 'tag' && contains(github.ref_name, '/krawler-'))
       }}
     runs-on: ubuntu-22.04
     steps:
@@ -167,10 +169,11 @@ jobs:
         run: bash ./scripts/build_package.sh -p -r ${{ github.job }}
 
   build_docs:
+    # Doc build is skipped on branches other than master
     name: Build doc
     if: ${{
-      github.event_name == 'workflow_dispatch' && inputs.build_docs ||
-      github.event_name == 'push' && github.ref_type == 'branch' && contains(github.event.head_commit.message, 'doc')
+      (github.event_name == 'workflow_dispatch' && inputs.build_docs) ||
+      (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name == 'master' && contains(github.event.head_commit.message, 'doc'))
       }}
     runs-on: ubuntu-22.04
     steps:
@@ -188,4 +191,3 @@ jobs:
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: bash ./scripts/build_docs.sh -p -r ${{ github.job }}
-
