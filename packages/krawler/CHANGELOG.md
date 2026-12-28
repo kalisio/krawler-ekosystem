@@ -1,5 +1,11 @@
 # @kalisio/krawler
 
+## 2.10.2
+
+### Patch Changes
+
+- Testing krawler branches
+
 ## 2.10.1
 
 ### Patch Changes
