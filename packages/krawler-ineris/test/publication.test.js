@@ -50,6 +50,19 @@ it.each(['../outside', 'air/./data', 'air/../data', 'air\\data', 'air\ndata'])('
   expect(publicationEnabled(config)).toBe(false)
 })
 
+it.each(['private', 'public-read'])('passes the %s object ACL to rclone', acl => {
+  const { after } = createPublication('data', { ...env, S3_ACL: acl })
+  expect(after.runCommand.command.slice(-2)).toEqual(['--s3-acl', acl])
+})
+
+it.each(['', ' ', 'public-write', 'PUBLIC-READ', null])('keeps files local for invalid S3_ACL %j', acl => {
+  const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  const config = { ...env, S3_ACL: acl }
+  expect(createPublication('data', config)).toEqual({ after: {}, error: {} })
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('S3_ACL'))
+  expect(publicationEnabled(config)).toBe(false)
+})
+
 it('only adds a single copy command for successful jobs with final files', () => {
   expect(publicationEnabled(env)).toBe(true)
   const hooks = createPublication('data', env)
@@ -59,7 +72,7 @@ it('only adds a single copy command for successful jobs with final files', () =>
   expect(runCommand.command[3]).toMatch(/^prevair\w+:air-quality$/)
   expect(runCommand.command.slice(4)).toEqual([
     '--config', '/dev/null', '--files-from-raw', expect.any(String),
-    '--s3-no-check-bucket'
+    '--s3-no-check-bucket', '--s3-acl', 'private'
   ])
   expect(hooks.error.runCommand).toBeUndefined()
   const success = { files: ['metropole/forecasts/test.tif'] }

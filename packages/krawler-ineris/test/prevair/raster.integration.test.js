@@ -1,5 +1,5 @@
 import { promisify } from 'node:util'
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi, onTestFinished } from 'vitest'
 import { spawnSync, execFile } from 'node:child_process'
 import { createReadStream } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
@@ -7,7 +7,7 @@ import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { hooks, services } from '@kalisio/krawler'
 import { request } from '@kalisio/common-core/operators/request'
-import { publishForecast } from '../../src/prevair/forecast.js'
+import { publishRaster } from '../../src/prevair/raster.js'
 import catalogue from '../fixtures/catalogue.json'
 
 vi.mock('@kalisio/common-core/operators/request', () => ({ request: vi.fn() }))
@@ -19,7 +19,7 @@ async function runHooks (pipeline, context) {
   for (const hook of pipeline.create) await hook(context)
 }
 
-it.runIf(available)('converts an offline NetCDF through the fs store and Krawler hooks', async ({ onTestFinished }) => {
+it.runIf(available).each(['forecasts', 'analyses'])('converts offline %s through the fs store and Krawler hooks', async product => {
   const root = await mkdtemp(path.join(tmpdir(), 'prevair test-'))
   onTestFinished(async () => {
     vi.unstubAllEnvs()
@@ -42,8 +42,15 @@ it.runIf(available)('converts an offline NetCDF through the fs store and Krawler
   vi.stubEnv('PATH_DATA', root)
   vi.stubEnv('PRODUCTION_DATE', '20261221')
   vi.stubEnv('S3_ENDPOINT', undefined)
-  request.mockReturnValueOnce({ fetch: async () => Response.json(catalogue) })
-  const { default: job } = await import('../../jobfile.prevair-forecasts.js')
+  const resources = product === 'forecasts'
+    ? catalogue
+    : {
+        resources: [{ title: 'PREVAIR.analyse.20261220.MAXJ.NO2.public.nc', url: catalogue.resources[1].url }]
+      }
+  request.mockReturnValueOnce({ fetch: async () => Response.json(resources) })
+  const { default: job } = product === 'forecasts'
+    ? await import('../../jobfile.prevair-forecasts.js')
+    : await import('../../jobfile.prevair-analyses.js')
   const storesService = services.stores()
   const tasksService = services.tasks({ storesService })
   tasksService.registerGenerator('http', () => createReadStream(file))
@@ -58,14 +65,14 @@ it.runIf(available)('converts an offline NetCDF through the fs store and Krawler
   await runHooks(jobs.after, { ...context, type: 'after', result })
   const intermediate = path.join(root, 'intermediate.tif')
   await execute('gdal_create', ['-of', 'GTiff', '-outsize', '2', '2', intermediate])
-  await expect(publishForecast(intermediate, result[0].output)).rejects.toThrow(/Invalid forecast COG/)
+  await expect(publishRaster(intermediate, result[0].output)).rejects.toThrow(/Invalid PREV’AIR COG/)
   await rm(intermediate)
   expect((await readdir(root)).sort()).toEqual(['metropole', 'sample.nc'])
   const info = JSON.parse((await execute('gdalinfo', ['-json', '-mm', result[0].output], { stdio: 'pipe' })).stdout)
   expect(info.metadata.IMAGE_STRUCTURE).toMatchObject({ LAYOUT: 'COG', COMPRESSION: 'DEFLATE', PREDICTOR: '3' })
   expect(info.coordinateSystem.wkt).toContain('2154')
   expect(info.bands[0]).toMatchObject({ type: 'Float32', unit: 'ug/m3', noDataValue: -9999, computedMin: -2.5, computedMax: -2.5 })
-  request.mockReturnValueOnce({ fetch: async () => Response.json(catalogue) })
+  request.mockReturnValueOnce({ fetch: async () => Response.json(resources) })
   await runHooks(jobs.before, context)
   const [failed] = await service.create(job)
   const error = new Error('Conversion failed')

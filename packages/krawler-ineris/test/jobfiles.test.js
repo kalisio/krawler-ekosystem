@@ -12,6 +12,7 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
     vi.unstubAllEnvs()
     return rm(dir, { recursive: true, force: true })
   })
+  vi.stubEnv('S3_ACL', 'public-read')
   vi.stubEnv('S3_ENDPOINT', 'https://storage.example.org')
   vi.stubEnv('S3_BUCKET', 'test-bucket')
   vi.stubEnv('S3_REGION', 'test-region')
@@ -43,7 +44,10 @@ it('passes parsed rows through the job hooks to the configured GeoJSON path', as
   expect(item.fileCount).toBe(6)
   const { default: forecast } = await import('../jobfile.prevair-forecasts.js')
   expect(forecast.id).toBe('prevair-forecasts')
-  for (const job of [publish, forecast]) {
+  const { default: analysis } = await import('../jobfile.prevair-analyses.js')
+  expect(analysis.id).toBe('prevair-analyses')
+  for (const job of [publish, forecast, analysis]) {
+    expect(job.hooks.jobs.after.runCommand.command.slice(-2)).toEqual(['--s3-acl', 'public-read'])
     expect(job.hooks.jobs.after.runCommand.match.predicate([item])).toBe(true)
     expect(job.hooks.jobs.error.runCommand).toBeUndefined()
     expect(JSON.stringify(job)).not.toMatch(/dummy-access|dummy-secret/)

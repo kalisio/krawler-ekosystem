@@ -38,7 +38,7 @@ Use the database and statistic populated by the [Geod’air import](../Geodair/m
 
 ### PREV’AIR storage {#prev-air-storage}
 
-This job and the [forecast job](./forecasts.md) write local files and replace matching paths on subsequent runs. They apply no automatic expiry. To publish to S3, supply all five required S3 variables. An incomplete configuration or invalid bucket name or prefix triggers a warning and leaves the files local.
+This job and the [forecast job](./forecasts.md) write local files and replace matching paths on subsequent runs. They apply no automatic expiry. To publish to S3, supply all five required S3 variables. An incomplete configuration or invalid bucket name, prefix or object ACL triggers a warning and leaves the files local.
 
 After a successful run, the job copies only the final files from that run, preserving their relative paths under the optional prefix. It leaves other objects and bucket ACLs unchanged.
 
@@ -51,6 +51,7 @@ After a successful run, the job copies only the final files from that run, prese
 | `S3_SECRET_ACCESS_KEY` | `string` | For S3 | — | Secret access key. |
 | `S3_BUCKET` | `string` | For S3 | — | Existing bucket. Start with a letter or digit and use only ASCII letters, digits, dots, underscores and hyphens. |
 | `S3_BUCKET_PATH` | `string` | No | Bucket root | Relative object prefix without traversal or line breaks. |
+| `S3_ACL` | `string` | No | `private` | Object ACL passed to rclone with `--s3-acl`. Use `private` or `public-read`. |
 
 ## Constraints
 

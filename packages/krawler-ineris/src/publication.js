@@ -15,6 +15,10 @@ export function dataPath (env = process.env) {
 
 function publicationDestination (env) {
   if (variables.every(key => is.nonEmptyString(env[key]))) {
+    if (env.S3_ACL !== undefined && !['private', 'public-read'].includes(env.S3_ACL)) {
+      logger.warn('Invalid S3_ACL. Keeping PREV’AIR outputs local.')
+      return
+    }
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(env.S3_BUCKET)) {
       logger.warn('Invalid S3_BUCKET. Keeping PREV’AIR outputs local.')
       return
@@ -28,18 +32,18 @@ function publicationDestination (env) {
     logger.warn('Invalid S3_BUCKET_PATH. Keeping PREV’AIR outputs local.')
     return
   }
-  if (is.defined(env.S3_BUCKET_PATH) || variables.some(key => is.defined(env[key]))) logger.warn('Incomplete S3 configuration. Keeping PREV’AIR outputs local.')
+  if (is.defined(env.S3_ACL) || is.defined(env.S3_BUCKET_PATH) || variables.some(key => is.defined(env[key]))) logger.warn('Incomplete S3 configuration. Keeping PREV’AIR outputs local.')
 }
 
 export function publicationEnabled (env) {
   return publicationDestination(env) !== undefined
 }
 
-function rcloneCommand (directory, remote, destination, manifest) {
+function rcloneCommand (directory, remote, destination, manifest, acl = 'private') {
   return [
     'rclone', 'copy', directory, `${remote}:${destination}`,
     '--config', '/dev/null', '--files-from-raw', manifest,
-    '--s3-no-check-bucket'
+    '--s3-no-check-bucket', '--s3-acl', acl
   ]
 }
 
@@ -90,7 +94,7 @@ export function createPublication (outputDir, env = process.env) {
         perItem: false,
         match,
         spawn: true,
-        command: rcloneCommand(directory, remote, destination, manifest),
+        command: rcloneCommand(directory, remote, destination, manifest, env.S3_ACL),
         options: { stdio: 'ignore' }
       },
       cleanupPublication

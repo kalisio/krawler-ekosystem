@@ -1,8 +1,9 @@
 import { expect, it, vi } from 'vitest'
 import { request } from '@kalisio/common-core/operators/request'
 import {
-  parseForecastName, selectForecasts, getForecastKey, getForecastTasks, needsGeographicCrs, gdalCommand, forecastMetadata, validateCog
+  parseForecastName, selectForecasts, getForecastKey, getForecastTasks
 } from '../../src/prevair/forecast.js'
+import { needsGeographicCrs, gdalCommand, rasterMetadata, validateCog } from '../../src/prevair/raster.js'
 import catalogue from '../fixtures/catalogue.json'
 import grid from '../fixtures/grid.json'
 
@@ -106,7 +107,7 @@ it('filters forecasts by normalized statistic before selecting the production', 
 
 it('preserves geographic bounds, missing NoData and concentration units', () => {
   const bands = [{ unit: 'ug/m3' }]
-  const source = forecastMetadata({ ...grid, bands })
+  const source = rasterMetadata({ ...grid, bands })
   const cog = {
     ...grid,
     bands,
@@ -124,5 +125,5 @@ it('preserves geographic bounds, missing NoData and concentration units', () => 
 })
 
 it.each([undefined, 'mg/m3', 'ppm'])('rejects unexpected NetCDF units %j', unit => {
-  expect(() => forecastMetadata({ ...grid, bands: [{ unit }] })).toThrow(/unit/)
+  expect(() => rasterMetadata({ ...grid, bands: [{ unit }] })).toThrow(/unit/)
 })

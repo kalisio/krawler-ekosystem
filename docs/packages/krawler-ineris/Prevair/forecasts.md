@@ -33,7 +33,7 @@ The single-band Float32 COG uses DEFLATE compression with a floating-point predi
 
 To select only daily maxima from the latest matching production, set `STATISTICS` to `daily-max` and leave `PRODUCTION_DATE` unset.
 
-See [PREV’AIR storage](./measurements.md#prev-air-storage) for `PATH_DATA`, file replacement, retention and optional S3 publication.
+See [PREV’AIR storage](./measurements.md#prev-air-storage) for `PATH_DATA`, file replacement, retention and optional S3 publication. Forecast uploads use `S3_ACL=private` by default. Set `S3_ACL=public-read` to allow public reads.
 
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |

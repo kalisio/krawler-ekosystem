@@ -34,6 +34,7 @@ on the French open data portal.
 
 - [Station measurements](./Prevair/measurements.md)
 - [Air quality forecasts](./Prevair/forecasts.md)
+- [Air quality analyses](./Prevair/analyses.md)
 
 ## Usage
 
@@ -75,4 +76,12 @@ Convert the latest available [daily mean and maximum forecasts](./Prevair/foreca
 
 ```bash
 pnpm exec krawler jobfile.prevair-forecasts.js
+```
+
+#### Air quality analyses
+
+Convert the latest [daily analyses](./Prevair/analyses.md#configuration) for the preceding day into Cloud Optimized GeoTIFFs.
+
+```bash
+pnpm exec krawler jobfile.prevair-analyses.js
 ```
